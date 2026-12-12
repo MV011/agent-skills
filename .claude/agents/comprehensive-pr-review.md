@@ -28,7 +28,7 @@ This skill performs an intelligent, multi-agent code review before merging a bra
 |---|---|
 | `config/dispatch.json` | Selecting agents or models — limits, thresholds, risk paths, task routing |
 | `references/model-routing-claude.md` | Running on a **Claude runtime**, before any dispatch — tier→model table, escalation ladder, refusal mechanics |
-| `references/model-routing-codex.md` | Running on a **Codex runtime**, or cross-dispatching leaves through the Codex CLI (GPT-6.1 Sol + GPT-6 Astra lineup) — tier→model table, effort ceilings, headless `codex exec` mechanics |
+| `references/model-routing-codex.md` | Running on a **Codex runtime**, or cross-dispatching leaves through the Codex CLI (GPT-6.2 Sol + GPT-6.3 Astra lineup) — tier→model table, effort ceilings, headless `codex exec` mechanics |
 | `references/model-routing-gemini.md` | Running on a **Gemini runtime** (Gemini CLI / Antigravity) — tier→model table, effort mapping |
 | `references/model-routing-grok.md` | Running on an **xAI / Grok runtime** — tier→model table, reasoning settings |
 | `references/triage.md` | Performing Step 2 — full heuristics and the triage-plan schema |
@@ -55,7 +55,7 @@ Effort policy: when a model generation gets cheaper, spend the savings on effort
 
 Runtime-specific mappings are configured in `config/dispatch.json` and detailed in `references/`:
 - **On a Claude runtime** (Claude Code, Claude Agent SDK, direct Claude API): read `references/model-routing-claude.md` and `config/dispatch.json` (`tiers`) **before dispatching anything** — Sonnet 5.5 is the Claude floor and runs `search` plus `cheap` (triage, trivial pass, patch application); review dimensions run on Opus 5.5 (`standard`…`heavy`, split by effort) and Fable 5.2 (`deep`), with Opus 5.5 as the refusal fallback. Sonnet and Opus top out at `xhigh`, never `max`. Sonnet 5 / Haiku 4.5 are not used.
-- **On a Codex runtime, or when cross-dispatching leaves via the Codex CLI** (`codex exec` — e.g. from Claude Code for a second opinion on a separate quota pool): read `references/model-routing-codex.md` and the `codex_tiers` block in `config/dispatch.json` — they encode the tier→model mapping (gpt-6.2-sol for `cheap` through `heavy`, split by effort: high / high / xhigh / max; gpt-6.2-astra xhigh for `deep` only; gpt-6.1-sol, then gpt-6-sol, then gpt-5.6-terra as fallbacks) and the per-task `codex` overrides, the escalation ladder, and the headless dispatch mechanics (workspace-write sandbox for review leaves, stdin/PID hygiene).
+- **On a Codex runtime, or when cross-dispatching leaves via the Codex CLI** (`codex exec` — e.g. from Claude Code for a second opinion on a separate quota pool): read `references/model-routing-codex.md` and the `codex_tiers` block in `config/dispatch.json` — they encode the tier→model mapping (gpt-6.2-sol high for `cheap` and `standard`; gpt-6.3-astra for `strong` / `heavy` / `deep` at high / xhigh / max; one retry on gpt-6.2-astra, or gpt-6.2-sol if 6.2 Astra is not listed, when a 6.3 Astra dispatch fails) and the per-task `codex` overrides, the escalation ladder, and the headless dispatch mechanics (workspace-write sandbox for review leaves, stdin/PID hygiene).
 - **On a Gemini runtime** (Gemini CLI, Antigravity): read `references/model-routing-gemini.md` and the `gemini_tiers` block in `config/dispatch.json` — maps abstract tiers to Gemini 3.8 Flash (low/high reasoning) and Gemini 3.1 Pro (3.8 Pro is not yet released).
 - **On an xAI / Grok runtime**: read `references/model-routing-grok.md` and the `grok_tiers` block in `config/dispatch.json` — maps abstract tiers to Grok 4.7 (efforts low…xhigh; `max` is rejected).
 - **On any other runtime** (Cursor, etc.): map the four tiers onto the model lineup your runtime offers (cheapest → `cheap`, default → `standard`, strongest reliable → `strong` and `deep`). All other rules in this skill — triage, caps, the refusal/degraded loop, report format — apply unchanged.
@@ -217,7 +217,7 @@ Specialized templates (security, performance, migration) and the cross-shard pas
 
 ### Refusal & failure handling (every dispatch, every runtime)
 
-1. A leaf that **refuses** (safety classifier or model decline) or **hard-fails** → retry the identical task **once** on its configured `fallback` tier.
+1. A leaf that **refuses** (safety classifier or model decline) or **hard-fails** → retry the identical task **once** on its configured `fallback` tier. On Codex, a `gpt-6.3-astra` dispatch that hard-fails takes the Astra fallback in `references/model-routing-codex.md` as that one retry instead, whether or not the task has a `fallback`; if the failed dispatch was already a retry, go to step 3.
 2. Tag all findings from the retry `degraded: true`; record the model that actually produced them.
 3. Fallback also fails, or `fallback` is null → record that dimension as **"no coverage — degraded"** and continue.
 4. **Never abort the run.** The review always completes with whatever was gathered, plus a degradation summary. Blast radius of any refusal = that single task.
