@@ -173,7 +173,7 @@
     "deep": {
       "model": "gpt-6.3-astra",
       "effort": "xhigh",
-      "notes": "Risk-surface review (security, migrations). gpt-6.3-astra xhigh since 2026-12-12 (owner, #1509: \"I think xhigh is a good ceiling. Very very rarely max, for the very hardest ones.\"; was gpt-6.2-astra xhigh): max only for one of the very hardest reviews, by explicit per-review approval. Run 'ultra' (subagent fan-out) or 'persistent' only when explicitly requested. Its fallback tier (heavy) is the same model, so under hard rule 5 a FAILED dispatch retries on the Astra fallback (gpt-6.2-astra at xhigh, or gpt-6.2-sol at xhigh if 6.2 Astra is not listed); a refused one gets the reframed same-model retry."
+      "notes": "Risk-surface review (security, migrations). gpt-6.3-astra xhigh since 2026-12-12 (owner, #1509: \"I think xhigh is a good ceiling. Very very rarely max, for the very hardest ones.\"; was gpt-6.2-astra xhigh): max only for one of the very hardest reviews, by explicit per-review approval. Run 'ultra' (subagent fan-out) or 'persistent' only when explicitly requested. Its fallback tier (heavy) is the same model, so under hard rule 5 a FAILED dispatch retries on the Astra fallback (gpt-6.2-astra at the effort that failed, xhigh unless an approved max run, or gpt-6.2-sol if 6.2 Astra is not listed); a refused one gets the reframed same-model retry."
     }
   },
   "gemini_tiers": {
