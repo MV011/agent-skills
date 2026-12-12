@@ -153,7 +153,7 @@
     "cheap": {
       "model": "gpt-6.2-sol",
       "effort": "high",
-      "notes": "Triage, mechanical checks, patch application, plus style/comment review via task overrides. Stays on gpt-6.2-sol (owner 2026-12-12: \"the simplest checks can stay on 6.2 sol tho\"). Sol replaced gpt-6-luna on 2026-09-30; gpt-6.2-sol replaced gpt-6.1-sol on 2026-11-18. Same default effort as standard; while standard's 6.3 Astra TRIAL runs, the two tiers also differ in model. Fallback: the task's own fallback tier (triage, trivial-review and apply-patch fall back to standard, so during the TRIAL their one retry runs gpt-6.3-astra at the fallback's effort); gpt-6.1-sol at the same effort only when that tier resolves to gpt-6.2-sol again (rule 5)."
+      "notes": "Triage, mechanical checks, patch application, plus style/comment review via task overrides. Stays on gpt-6.2-sol (owner 2026-12-12: \"the simplest checks can stay on 6.2 sol tho\"). Sol replaced gpt-6-luna on 2026-09-30; gpt-6.2-sol replaced gpt-6.1-sol on 2026-11-18. Same default effort as standard; while standard's 6.3 Astra TRIAL runs, the two tiers also differ in model. Fallback: the task's own fallback tier (triage, trivial-review and apply-patch fall back to standard, so during the TRIAL their one retry runs gpt-6.3-astra at the task's resolved effort unless the fallback names one, as apply-patch's low does); gpt-6.1-sol at the same effort only when that tier resolves to gpt-6.2-sol again (hard rule 5 in references/model-routing-codex.md)."
     },
     "standard": {
       "model": "gpt-6.3-astra",
