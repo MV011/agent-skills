@@ -62,7 +62,7 @@ Runtime-specific mappings are configured in `config/dispatch.json` and detailed 
 
 **Universal rules (all runtimes):**
 - `limits.max_concurrent_agents` (default 6) caps **simultaneous** dispatches, not the total: a 12-agent plan runs in waves of ≤6.
-- Any leaf that refuses or fails is retried once on its configured fallback, and its findings are tagged `degraded: true` with the producing model recorded. A refusal never aborts the run — the review always completes with partial results and a degradation summary.
+- Any leaf that refuses or fails is retried once on its configured fallback (on Codex, per the *Codex retry policy* in `references/model-routing-codex.md`), and its findings are tagged `degraded: true` with the producing model recorded. A refusal never aborts the run — the review always completes with partial results and a degradation summary.
 
 ## Step 1: Detect Environment
 
@@ -217,7 +217,7 @@ Specialized templates (security, performance, migration) and the cross-shard pas
 
 ### Refusal & failure handling (every dispatch, every runtime)
 
-1. A leaf that **refuses** (safety classifier or model decline) or **hard-fails** → retry the identical task **once** on its configured `fallback` tier. On Codex, a `gpt-6.3-astra` dispatch that hard-fails takes the Astra fallback in `references/model-routing-codex.md` as that one retry instead, whether or not the task has a `fallback`; if the failed dispatch was already a retry, go to step 3.
+1. A leaf that **refuses** (safety classifier or model decline) or **hard-fails** → retry the identical task **once** on its configured `fallback` tier. On a Codex runtime and for `codex exec` cross-dispatch, this step is replaced by the *Codex retry policy* in `references/model-routing-codex.md` (hard rule 5): a failure retries once on the task's fallback tier, or on the failed model's substitute when there is none or it is the same model; a safety refusal on `gpt-6.3-astra` gets one reframed same-model retry, then the review is UNAVAILABLE, never a model swap.
 2. Tag all findings from the retry `degraded: true`; record the model that actually produced them.
 3. Fallback also fails, or `fallback` is null → record that dimension as **"no coverage — degraded"** and continue.
 4. **Never abort the run.** The review always completes with whatever was gathered, plus a degradation summary. Blast radius of any refusal = that single task.
