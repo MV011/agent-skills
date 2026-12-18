@@ -1,0 +1,4 @@
+interface:
+  display_name: "Explainer Film"
+  short_description: "A narrated animated film of how a system works"
+  default_prompt: "Use $explainer-film to make a short animated explainer of this."

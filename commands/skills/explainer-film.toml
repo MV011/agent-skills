@@ -1,0 +1,8 @@
+description = "Use when asked for a short narrated animated explainer film (an MP4 plus an HTML player) of how a system, tool or feature works, drawn as code and voiced by text-to-speech, for something a screen recording can't show well; not for recording a real UI or for static diagrams."
+prompt = """
+Use @{.agents/skills/explainer-film/SKILL.md} as the primary instructions for this request.
+
+Inspect the repository, files, or diff before responding, and adapt the workflow to Gemini CLI's tool model when needed.
+
+Supporting files referenced by the workflow live at .agents/skills/explainer-film/example/, .agents/skills/explainer-film/scripts/ within this extension — read them when a step points to one.
+"""

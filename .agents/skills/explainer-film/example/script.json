@@ -1,0 +1,34 @@
+{
+  "title": "How a cache answers a request",
+  "posterSeconds": 14,
+  "scenes": [
+    {
+      "id": "slow",
+      "act": "Why",
+      "narration": "Every page asks the database for the same data. Each request waits for a slow round trip.",
+      "cues": { "client": 0.05, "db": 0.35, "trip": 0.6 },
+      "hold": 0.2
+    },
+    {
+      "id": "miss",
+      "act": "How",
+      "narration": "A cache sits in front. On a miss, the request goes through to the database, and the answer is kept.",
+      "cues": { "cache": 0.05, "ask": 0.25, "through": 0.5, "keep": 0.8 },
+      "hold": 0.2
+    },
+    {
+      "id": "hit",
+      "act": "How",
+      "narration": "On the next request, the cache answers at once. The database is not asked.",
+      "cues": { "ask": 0.05, "hit": 0.3, "quiet": 0.65 },
+      "hold": 0.2
+    },
+    {
+      "id": "next",
+      "act": "Next",
+      "narration": "Next: decide how long each answer stays fresh.",
+      "cues": { "ttl": 0.3 },
+      "hold": 1.4
+    }
+  ]
+}
