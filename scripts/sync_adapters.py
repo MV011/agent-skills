@@ -40,7 +40,7 @@ def parse_skill(skill_path: Path) -> tuple[str, str, str]:
 def supporting_dirs(skill_dir: Path) -> list[str]:
     return sorted(
         child.name for child in skill_dir.iterdir()
-        if child.is_dir() and child.name in ("config", "references")
+        if child.is_dir() and child.name in ("config", "example", "references", "scripts")
     )
 
 
@@ -58,6 +58,9 @@ def write_claude_agent(name: str, description: str, body: str, skill_dir: Path) 
             "",
             f"Supporting files referenced by the workflow ({dirs}) are installed with the skill at",
             f"`~/.claude/skills/{name}/` — read them from there when a step points to one.",
+        ]
+    if {"config", "references"} & set(extras):
+        preamble += [
             "",
             "If you are running as a subagent that cannot dispatch further agents, do not attempt",
             "fan-out: run the review dimensions sequentially in this context and note the degraded",

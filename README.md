@@ -9,6 +9,7 @@ Portable agent skills packaged once and exposed through multiple installation su
 | `test-challenger` | Review tests for coverage, false positives, reliability, and framework-specific gaps. |
 | `comprehensive-pr-review` | Run a structured multi-agent PR review before merge. |
 | `design-review` | Review a change's architecture from its design surface (infrastructure-as-code, schemas, contracts, permissions) before the code review. |
+| `explainer-film` | Make a short narrated animated film of how a system works: the picture drawn as code, voiced by any TTS command, recorded to MP4. Needs Node 22+, ffmpeg and Playwright. |
 
 `test-challenger` is the normalized packaged name for the original `test-challenge` source skill.
 
@@ -42,6 +43,8 @@ python3 scripts/install_skills.py --target claude-skills all
 python3 scripts/install_skills.py --target claude-subagents all
 ```
 
+A subagent wrapper reads the scripts, references and examples of its skill from `~/.claude/skills/<skill>/`, so install the Claude-compatible skills (`--target claude-skills`) as well.
+
 ### Gemini CLI
 
 ```bash
@@ -53,6 +56,7 @@ This installs the extension-backed commands:
 - `/skills:test-challenger`
 - `/skills:comprehensive-pr-review`
 - `/skills:design-review`
+- `/skills:explainer-film`
 
 ### Universal / Open Agent Skills
 

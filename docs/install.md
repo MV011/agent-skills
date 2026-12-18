@@ -28,7 +28,8 @@ python3 scripts/install-skill-from-github.py \
   --repo MV011/agent-skills \
   --path .agents/skills/test-challenger \
   --path .agents/skills/comprehensive-pr-review \
-  --path .agents/skills/design-review
+  --path .agents/skills/design-review \
+  --path .agents/skills/explainer-film
 ```
 
 ## Claude
@@ -39,6 +40,8 @@ python3 scripts/install-skill-from-github.py \
 ```bash
 python3 scripts/install_skills.py --target claude-subagents all
 ```
+
+A subagent wrapper reads the scripts, references and examples of its skill from `~/.claude/skills/<skill>/`, so install the Claude-compatible skills (`--target claude-skills`) as well.
 
 - If your Claude-compatible setup scans `~/.claude/skills/`, you can also install the raw portable skills there:
 
@@ -61,6 +64,7 @@ After install, use:
 - `/skills:test-challenger`
 - `/skills:comprehensive-pr-review`
 - `/skills:design-review`
+- `/skills:explainer-film`
 
 ## Universal / Open Agent Skills
 
