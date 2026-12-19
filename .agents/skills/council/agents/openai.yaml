@@ -1,0 +1,4 @@
+interface:
+  display_name: "Council"
+  short_description: "Independent three-model-family planning, decision, and PR review"
+  default_prompt: "Use $council to run an independent three-model-family review."

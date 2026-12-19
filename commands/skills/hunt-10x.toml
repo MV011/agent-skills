@@ -1,0 +1,6 @@
+description = "Evidence-driven multi-family codebase audit for high-leverage improvements across any lens (performance, reliability, security, cost, CI/DX, UX, or simplification), with built-in execution preflight and optional bounded-parallel implementation. Use when the user says \"hunt 10x\", \"10x audit\", \"hunt for wins\", or \"hunt-10x preflight\"."
+prompt = """
+Use @{.agents/skills/hunt-10x/SKILL.md} as the primary instructions for this request.
+
+Inspect relevant repository files, diffs, or supplied artifacts when applicable before responding, and adapt the workflow to Gemini CLI's tool model when needed.
+"""

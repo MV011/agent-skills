@@ -2,7 +2,7 @@ description = "Multi-agent comprehensive PR review that triages the diff, routes
 prompt = """
 Use @{.agents/skills/comprehensive-pr-review/SKILL.md} as the primary instructions for this request.
 
-Inspect the repository, files, or diff before responding, and adapt the workflow to Gemini CLI's tool model when needed.
+Inspect relevant repository files, diffs, or supplied artifacts when applicable before responding, and adapt the workflow to Gemini CLI's tool model when needed.
 
 Supporting files referenced by the workflow live at .agents/skills/comprehensive-pr-review/config/, .agents/skills/comprehensive-pr-review/references/ within this extension — read them when a step points to one.
 """

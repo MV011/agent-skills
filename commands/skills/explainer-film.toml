@@ -2,7 +2,7 @@ description = "Use when asked for a short narrated animated explainer film (an M
 prompt = """
 Use @{.agents/skills/explainer-film/SKILL.md} as the primary instructions for this request.
 
-Inspect the repository, files, or diff before responding, and adapt the workflow to Gemini CLI's tool model when needed.
+Inspect relevant repository files, diffs, or supplied artifacts when applicable before responding, and adapt the workflow to Gemini CLI's tool model when needed.
 
 Supporting files referenced by the workflow live at .agents/skills/explainer-film/example/, .agents/skills/explainer-film/scripts/ within this extension — read them when a step points to one.
 """

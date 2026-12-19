@@ -1,0 +1,8 @@
+description = "Independent three-model-family peer review (Gemini, Claude, Codex) for planning before code exists, engineering decisions, diff/PR reviews, and quick single-family checks. Use when the user explicitly says \"council\", \"council plan\", \"council decision\", \"council review\", \"council quick\", or \"council N\"."
+prompt = """
+Use @{.agents/skills/council/SKILL.md} as the primary instructions for this request.
+
+Inspect relevant repository files, diffs, or supplied artifacts when applicable before responding, and adapt the workflow to Gemini CLI's tool model when needed.
+
+Supporting files referenced by the workflow live at .agents/skills/council/config/, .agents/skills/council/references/ within this extension — read them when a step points to one.
+"""

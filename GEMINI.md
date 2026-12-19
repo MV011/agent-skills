@@ -8,6 +8,9 @@ This Gemini CLI extension exposes portable skill definitions as native Gemini co
 - `/skills:comprehensive-pr-review`
 - `/skills:design-review`
 - `/skills:explainer-film`
+- `/skills:council`
+- `/skills:hunt-10x`
+- `/skills:pr-sweep`
 
 ## Source Of Truth
 
