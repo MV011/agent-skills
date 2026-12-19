@@ -1,0 +1,6 @@
+description = "Batch-triage open pull requests on separate Win and Shipping Risk axes using an independent three-model-family panel (Gemini, Claude, Codex), with transactional merge safeguards and campaign digest reporting. Use when the user says \"pr sweep\", \"sweep PRs\", \"rank open PRs\", or \"pr-sweep digest\"."
+prompt = """
+Use @{.agents/skills/pr-sweep/SKILL.md} as the primary instructions for this request.
+
+Inspect relevant repository files, diffs, or supplied artifacts when applicable before responding, and adapt the workflow to Gemini CLI's tool model when needed.
+"""

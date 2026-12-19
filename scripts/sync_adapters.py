@@ -12,6 +12,7 @@ CANONICAL_SKILLS_DIR = REPO_ROOT / ".agents" / "skills"
 CLAUDE_AGENTS_DIR = REPO_ROOT / ".claude" / "agents"
 GEMINI_COMMANDS_DIR = REPO_ROOT / "commands" / "skills"
 FRONTMATTER_PATTERN = re.compile(r"^---\n(.*?)\n---\n?(.*)$", re.DOTALL)
+COORDINATOR_ONLY_SKILLS = frozenset({"council", "hunt-10x", "pr-sweep"})
 
 
 def humanize(skill_name: str) -> str:
@@ -93,7 +94,7 @@ def write_gemini_command(name: str, description: str, skill_dir: Path) -> None:
     lines = [
         f"Use @{{.agents/skills/{name}/SKILL.md}} as the primary instructions for this request.",
         "",
-        "Inspect the repository, files, or diff before responding, and adapt the workflow to Gemini CLI's tool model when needed.",
+        "Inspect relevant repository files, diffs, or supplied artifacts when applicable before responding, and adapt the workflow to Gemini CLI's tool model when needed.",
     ]
     if extras:
         dirs = ", ".join(f".agents/skills/{name}/{d}/" for d in extras)
@@ -121,9 +122,16 @@ def main() -> int:
         if not skill_dir.is_dir() or not skill_path.exists():
             continue
         name, description, body = parse_skill(skill_path)
-        write_claude_agent(name, description, body, skill_dir)
-        write_gemini_command(name, description, skill_dir)
-        print(f"[ok] Synced adapters for {name}")
+        if name in COORDINATOR_ONLY_SKILLS:
+            stale = CLAUDE_AGENTS_DIR / f"{name}.md"
+            if stale.exists():
+                stale.unlink()
+            write_gemini_command(name, description, skill_dir)
+            print(f"[ok] Synced Gemini adapter for coordinator-only skill {name} (skipped Claude subagent)")
+        else:
+            write_claude_agent(name, description, body, skill_dir)
+            write_gemini_command(name, description, skill_dir)
+            print(f"[ok] Synced adapters for {name}")
     return 0
 
 

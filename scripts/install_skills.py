@@ -11,6 +11,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CANONICAL_SKILLS_DIR = REPO_ROOT / ".agents" / "skills"
 CLAUDE_AGENTS_DIR = REPO_ROOT / ".claude" / "agents"
+COORDINATOR_ONLY_SKILLS = frozenset({"council", "hunt-10x", "pr-sweep"})
 DEFAULT_TARGETS = {
     "codex": Path.home() / ".codex" / "skills",
     "claude-skills": Path.home() / ".claude" / "skills",
@@ -116,26 +117,40 @@ def install_target(
     skills: list[str],
     mode: str,
     force: bool,
-) -> None:
+    explicit_selection: bool = False,
+) -> list[str]:
+    installed: list[str] = []
     if target == "claude-subagents":
         destination_root.mkdir(parents=True, exist_ok=True)
         for skill in skills:
+            if skill in COORDINATOR_ONLY_SKILLS:
+                if explicit_selection:
+                    raise SystemExit(
+                        f"{skill} is coordinator-only and cannot run as a restricted Claude subagent; "
+                        f"install it via --target claude-skills instead."
+                    )
+                print(f"[skip] {skill} is coordinator-only; install via --target claude-skills")
+                continue
             source = CLAUDE_AGENTS_DIR / f"{skill}.md"
             if not source.exists():
                 raise SystemExit(
                     f"Missing Claude adapter for {skill}. Run scripts/sync_adapters.py first."
                 )
             install_file(source, destination_root / source.name, mode, force)
-        return
+            installed.append(skill)
+        return installed
 
     destination_root.mkdir(parents=True, exist_ok=True)
     for skill in skills:
         source = CANONICAL_SKILLS_DIR / skill
         install_directory(source, destination_root / skill, mode, force)
+        installed.append(skill)
+    return installed
 
 
 def main() -> int:
     args = parse_args()
+    explicit_selection = bool(args.skills) and args.skills != ["all"]
     skills = resolve_skills(args.skills)
 
     if args.dest and args.target == "all":
@@ -144,8 +159,15 @@ def main() -> int:
     targets = list(DEFAULT_TARGETS) if args.target == "all" else [args.target]
     for target in targets:
         destination_root = Path(args.dest).expanduser() if args.dest else DEFAULT_TARGETS[target]
-        install_target(target, destination_root, skills, args.mode, args.force)
-        print(f"[ok] Installed {', '.join(skills)} to {target}: {destination_root}")
+        installed = install_target(
+            target,
+            destination_root,
+            skills,
+            args.mode,
+            args.force,
+            explicit_selection=explicit_selection,
+        )
+        print(f"[ok] Installed {', '.join(installed)} to {target}: {destination_root}")
 
     return 0
 

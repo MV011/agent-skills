@@ -29,7 +29,10 @@ python3 scripts/install-skill-from-github.py \
   --path .agents/skills/test-challenger \
   --path .agents/skills/comprehensive-pr-review \
   --path .agents/skills/design-review \
-  --path .agents/skills/explainer-film
+  --path .agents/skills/explainer-film \
+  --path .agents/skills/council \
+  --path .agents/skills/hunt-10x \
+  --path .agents/skills/pr-sweep
 ```
 
 ## Claude
@@ -41,7 +44,7 @@ python3 scripts/install-skill-from-github.py \
 python3 scripts/install_skills.py --target claude-subagents all
 ```
 
-A subagent wrapper reads the scripts, references and examples of its skill from `~/.claude/skills/<skill>/`, so install the Claude-compatible skills (`--target claude-skills`) as well.
+A subagent wrapper reads the scripts, references and examples of its skill from `~/.claude/skills/<skill>/`, so install the Claude-compatible skills (`--target claude-skills`) as well. Coordinator-only multi-family skills (`council`, `hunt-10x`, `pr-sweep`) skip Claude subagent generation and are invoked as skills from `~/.claude/skills/`.
 
 - If your Claude-compatible setup scans `~/.claude/skills/`, you can also install the raw portable skills there:
 
@@ -65,6 +68,9 @@ After install, use:
 - `/skills:comprehensive-pr-review`
 - `/skills:design-review`
 - `/skills:explainer-film`
+- `/skills:council`
+- `/skills:hunt-10x`
+- `/skills:pr-sweep`
 
 ## Universal / Open Agent Skills
 

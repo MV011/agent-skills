@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Sweep"
+  short_description: "Batch-triage open PRs with three model families and digest reporting"
+  default_prompt: "Use $pr-sweep to rank and triage the open pull requests."

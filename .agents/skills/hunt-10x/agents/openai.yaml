@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hunt 10x"
+  short_description: "Evidence-driven multi-family audit for high-leverage improvements"
+  default_prompt: "Use $hunt-10x to audit this codebase for high-leverage improvements."

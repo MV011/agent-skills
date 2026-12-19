@@ -10,6 +10,9 @@ Portable agent skills packaged once and exposed through multiple installation su
 | `comprehensive-pr-review` | Run a structured multi-agent PR review before merge. |
 | `design-review` | Review a change's architecture from its design surface (infrastructure-as-code, schemas, contracts, permissions) before the code review. |
 | `explainer-film` | Make a short narrated animated film of how a system works: the picture drawn as code, voiced by any TTS command, recorded to MP4. Needs Node 22+, ffmpeg and Playwright. |
+| `council` | Run an independent three-model-family peer review (Gemini, Claude, Codex) for planning before code exists, engineering decisions, diff/PR reviews, and quick single-family checks. |
+| `hunt-10x` | Run an evidence-driven multi-family codebase audit for high-leverage improvements across any lens, with built-in execution preflight and optional bounded-parallel implementation. |
+| `pr-sweep` | Batch-triage open pull requests on separate Win and Shipping Risk axes with three model families, transactional merge safeguards, and campaign digest reporting. |
 
 `test-challenger` is the normalized packaged name for the original `test-challenge` source skill.
 
@@ -43,7 +46,7 @@ python3 scripts/install_skills.py --target claude-skills all
 python3 scripts/install_skills.py --target claude-subagents all
 ```
 
-A subagent wrapper reads the scripts, references and examples of its skill from `~/.claude/skills/<skill>/`, so install the Claude-compatible skills (`--target claude-skills`) as well.
+A subagent wrapper reads the scripts, references and examples of its skill from `~/.claude/skills/<skill>/`, so install the Claude-compatible skills (`--target claude-skills`) as well. Coordinator-only multi-family skills (`council`, `hunt-10x`, `pr-sweep`) are installed as Claude skills rather than restricted subagents.
 
 ### Gemini CLI
 
@@ -57,6 +60,9 @@ This installs the extension-backed commands:
 - `/skills:comprehensive-pr-review`
 - `/skills:design-review`
 - `/skills:explainer-film`
+- `/skills:council`
+- `/skills:hunt-10x`
+- `/skills:pr-sweep`
 
 ### Universal / Open Agent Skills
 
