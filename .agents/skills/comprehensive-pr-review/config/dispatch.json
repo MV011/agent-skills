@@ -1,12 +1,12 @@
 {
   "notes": [
     "Model routing for Claude runtimes lives in 'tiers'; routing for Codex runtimes / codex-exec cross-dispatch lives in 'codex_tiers' (see references/model-routing-codex.md); Gemini in 'gemini_tiers' (references/model-routing-gemini.md); Grok in 'grok_tiers' (references/model-routing-grok.md). Other runtimes map the abstract tiers onto their own lineup — see 'Portability & Model Routing' in SKILL.md.",
-    "Tier order: cheap < standard < strong < heavy < deep. 'heavy' (added 2026-09-22) = one rung below deep: gpt-6.3-astra xhigh on Codex (gpt-6.2-sol max until 2026-12-12; gpt-6.1-sol max until 2026-11-18; gpt-6-astra high until 2026-09-30), Opus 5.5 at xhigh on Claude (keeps the Fable budget for risk surface; Opus tops out at xhigh, so on Claude heavy runs the same model and effort as strong). Runtimes with no rung between strong and deep (Grok, Gemini) map heavy UP to their deep settings.",
-    "Claude floor is Sonnet 5.5 (Bogdan 2026-09-29: 'with sonnet 5.5 being good, we can use it as the lowest allowed claude model'). Sonnet 5.5 runs 'search' and 'cheap' (triage, trivial pass, patch application); every review dimension runs on Opus 5.5 (standard/strong/heavy) or Fable 5.2 (deep). Sonnet 5 and Haiku 4.5 are not used for any review role. Haiku 5.5 takes simple tasks once it ships. Sonnet and Opus top out at xhigh, never max (Bogdan 2026-09-29: 'they perform their best at xhigh'); max is Fable-only on Claude.",
+    "Tier order: cheap < standard < strong < heavy < deep. 'heavy' (added 2026-09-22) = one rung below deep: gpt-6.3-astra xhigh on Codex (gpt-6.2-sol max until 2026-12-12; gpt-6.1-sol max until 2026-11-18; gpt-6-astra high until 2026-09-30), Opus 5.6 at xhigh on Claude (keeps the Fable budget for risk surface; Opus tops out at xhigh, so on Claude heavy runs the same model and effort as strong). Runtimes with no rung between strong and deep (Grok, Gemini) map heavy UP to their deep settings.",
+    "Claude floor is Sonnet 5.6 (2026-12-22, succeeding Sonnet 5.5; Bogdan 2026-09-29: 'with sonnet 5.5 being good, we can use it as the lowest allowed claude model'). Sonnet 5.6 runs 'search' and 'cheap' (triage, trivial pass, patch application); every review dimension runs on Opus 5.6 (standard/strong/heavy) or Fable 5.2 (deep). Sonnet 5 and Haiku 4.5 are not used for any review role. Haiku 5.5 takes simple tasks once it ships. Sonnet and Opus top out at xhigh, never max (Bogdan 2026-09-29: 'they perform their best at xhigh'); max is Fable-only on Claude.",
     "limits.max_concurrent_agents caps SIMULTANEOUS dispatches, not the total. A large PR may select 12 agents; launch them in waves of <= max_concurrent_agents and queue the rest.",
     "fallback: null means: on refusal/failure, record the dimension as 'no coverage — degraded' in the report and continue (on Codex, references/model-routing-codex.md hard rule 5 decides first: a failure gets one retry on the failed model's substitute; a safety refusal on gpt-6.3-astra gets one reframed same-model retry, then UNAVAILABLE). Never abort the run.",
     "Per-runtime task overrides: a task may carry a 'codex' block ({tier, effort}) that replaces the task's tier/effort ONLY for Codex runtimes / codex-exec cross-dispatch. Resolution order on Codex: task.codex.effort > task.codex.tier's codex effort > task.effort > codex_tiers[tier].effort. Other runtimes ignore the block.",
-    "Effort policy (Bogdan 2026-09-22): Opus 5.5 and gpt-6-sol are cheaper than what they replaced, so spend the savings on effort; never lower effort to exploit newer-model efficiency. Task efforts were each raised one rung that day. If a runtime lacks a requested level, round UP to the nearest one it supports (e.g. Gemini xhigh -> max) except where a ceiling applies (grok-4.7 tops at xhigh). Ceiling (Bogdan 2026-09-29): Sonnet 5.5 and Opus 5.5 top out at xhigh, never max; Fable 5.2 keeps max on deep. Codex (Bogdan 2026-12-12, #1509: \"I think xhigh is a good ceiling. Very very rarely max, for the very hardest ones.\"): gpt-6.3-astra tops out at xhigh and runs strong/heavy/deep at high/xhigh/xhigh (max only for one of the very hardest reviews, by explicit per-review approval), and standard at high as a TRIAL from 2026-12-12 (review point 2026-12-19); 'ultra' and 'persistent' stay opt-in only. Exception to the never-lower-effort rule, by the owner's choice: strong moved from gpt-6.2-sol xhigh to gpt-6.3-astra high, a stronger model at one effort lower."
+    "Effort policy (Bogdan 2026-09-22): Opus 5.5 and gpt-6-sol are cheaper than what they replaced, so spend the savings on effort; never lower effort to exploit newer-model efficiency. Task efforts were each raised one rung that day. If a runtime lacks a requested level, round UP to the nearest one it supports (e.g. Gemini xhigh -> max) except where a ceiling applies (grok-4.7 tops at xhigh). Ceiling (Bogdan 2026-09-29, for the 5.5 models; kept for 5.6): Sonnet and Opus top out at xhigh, never max; Fable 5.2 keeps max on deep. Codex (Bogdan 2026-12-12, #1509: \"I think xhigh is a good ceiling. Very very rarely max, for the very hardest ones.\"): gpt-6.3-astra tops out at xhigh and runs strong/heavy/deep at high/xhigh/xhigh (max only for one of the very hardest reviews, by explicit per-review approval), and standard at high as a TRIAL from 2026-12-12 (review point 2026-12-19); 'ultra' and 'persistent' stay opt-in only. Exception to the never-lower-effort rule, by the owner's choice: strong moved from gpt-6.2-sol xhigh to gpt-6.3-astra high, a stronger model at one effort lower."
   ],
   "limits": {
     "max_concurrent_agents": 6,
@@ -112,39 +112,44 @@
   ],
   "tiers": {
     "search": {
-      "model": "claude-sonnet-5-5",
+      "model": "claude-sonnet-5-6",
       "claude_code": "sonnet",
       "effort": "low",
-      "notes": "Claude-only helper role, not a review tier: codebase search / file location / exploration subagents (e.g. Explore). Never produces findings. Sonnet 5.5 replaced Sonnet 5 on 2026-09-29."
+      "notes": "Claude-only helper role, not a review tier: codebase search / file location / exploration subagents (e.g. Explore). Never produces findings. Sonnet 5.6 replaced Sonnet 5.5 on 2026-12-22."
     },
     "cheap": {
-      "model": "claude-sonnet-5-5",
+      "model": "claude-sonnet-5-6",
       "claude_code": "sonnet",
       "effort": "high",
-      "notes": "Triage, patch application, trivial pass. Sonnet 5.5 (the Claude floor, $2/$10) replaced Opus 5.5 medium on 2026-09-29; half the price, so the savings go into effort (medium -> high). Sonnet 5.5 carries five refusal categories (cyber, bio, frontier_llm, reasoning_extraction, general_harms), so cheap tasks fall back to 'standard' (Opus 5.5)."
+      "notes": "Triage, patch application, trivial pass. Sonnet 5.6 (the Claude floor, $2/$10) replaced Sonnet 5.5 on 2026-12-22 at the same price; half the price of Opus, so the savings go into effort (high). Its API default effort is 'medium' (Sonnet 5.5 was 'high'), so always state the effort explicitly. It carries six refusal categories (cyber, bio, frontier_llm, reasoning_extraction, general_harms, cryptanalysis), so cheap tasks fall back to 'standard' (Opus 5.6)."
     },
     "standard": {
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
+      "sensitive_repo_model": "claude-opus-5-5",
       "claude_code": "opus",
-      "notes": "Core review workhorse for all standard dimensions (logic, silent failure, tests, performance, types, style, comments). Opus 5.5 is Fable-5.1-class on most benchmarks at $4/$20 (cheaper than Opus 5). Its API default effort is 'medium' (Opus 5 was 'high'), so always state the effort explicitly.",
+      "notes": "Core review workhorse for all standard dimensions (logic, silent failure, tests, performance, types, style, comments). Opus 5.6 replaced Opus 5.5 on 2026-12-22 at the same $4/$20. Its API default effort is 'medium', so always state the effort explicitly. Mandatory 30-day retention, no ZDR: with sensitive_repo true, every tier that has a sensitive_repo_model runs on it, fallbacks included (references/model-routing-claude.md, hard rule 6).",
       "effort": "high"
     },
     "strong": {
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
+      "sensitive_repo_model": "claude-opus-5-5",
       "claude_code": "opus",
-      "notes": "Coordinator, adjudication, universal fallback, and deep-tier overflow once max_fable_dispatches is spent (effort high/xhigh). Opus 5.5 carries broader safety classifiers than Opus 5 (cyber + bio + reasoning_extraction), so keep coordinator prose neutral and let the refusal loop handle leaves.",
+      "notes": "Coordinator, adjudication, universal fallback, and deep-tier overflow once max_fable_dispatches is spent (effort high/xhigh). Opus 5.6 carries broader safety classifiers than Opus 5 (cyber + bio + cryptanalysis + frontier_llm), so keep coordinator prose neutral and let the refusal loop handle leaves.",
       "effort": "xhigh"
     },
     "heavy": {
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
+      "sensitive_repo_model": "claude-opus-5-5",
       "claude_code": "opus",
       "effort": "xhigh",
-      "notes": "One rung below deep: large-PR deep dives, deep-tier fallback, Fable-cap overflow. Opus 5.5 at xhigh, its ceiling (Bogdan 2026-09-29: no Opus max), so on Claude this matches strong; it spends no max_fable_dispatches slot. Effort is prompt-encoded on Claude Code."
+      "notes": "One rung below deep: large-PR deep dives, deep-tier fallback, Fable-cap overflow. Opus 5.6 at xhigh, its ceiling (Bogdan 2026-09-29: no Opus max), so on Claude this matches strong; it spends no max_fable_dispatches slot. Effort is prompt-encoded on Claude Code."
     },
     "deep": {
       "model": "claude-fable-5-2",
+      "sensitive_repo_model": "claude-opus-5-5",
+      "sensitive_repo_effort": "xhigh",
       "claude_code": "fable",
-      "notes": "Risk-surface review (security, migrations) and architectural deep dives. Refusal fallback is Opus 5.5 (strong). Mandatory 30-day retention, no ZDR. Most expensive tier ($8/$40), so it stays capped by max_fable_dispatches.",
+      "notes": "Risk-surface review (security, migrations) and architectural deep dives. Refusal fallback is Opus 5.6 (heavy). Mandatory 30-day retention, no ZDR. Most expensive tier ($8/$40), so it stays capped by max_fable_dispatches.",
       "effort": "max"
     }
   },
