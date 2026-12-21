@@ -58,7 +58,7 @@ CODEX_PID=$!
 
 ## Per-task `codex` overrides
 
-A task in `config/dispatch.json` may carry a `codex` block (`{tier, effort}`) that applies **only** on Codex runtimes / `codex exec` cross-dispatch. Resolution: `task.codex.effort` > the override tier's `codex_tiers` effort > `task.effort` > `codex_tiers[tier].effort`. Current overrides: `style-review` and `comment-review` → `cheap` (`gpt-6.2-sol` high, up from the task's `medium`). Other runtimes ignore the block, so style review stays on Opus 5.5 on Claude.
+A task in `config/dispatch.json` may carry a `codex` block (`{tier, effort}`) that applies **only** on Codex runtimes / `codex exec` cross-dispatch. Resolution: `task.codex.effort` > the override tier's `codex_tiers` effort > `task.effort` > `codex_tiers[tier].effort`. Current overrides: `style-review` and `comment-review` → `cheap` (`gpt-6.2-sol` high, up from the task's `medium`). Other runtimes ignore the block, so style review stays on Opus 5.6 on Claude.
 
 ## Effort mapping
 
