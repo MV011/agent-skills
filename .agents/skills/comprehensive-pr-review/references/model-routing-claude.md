@@ -10,10 +10,10 @@
 |---|---|---|---|---|
 | `search` | `claude-sonnet-5-6` | `sonnet` | Codebase search, file location, exploration subagents only | Not a review tier; never produces findings. Effort `low` |
 | `cheap` | `claude-sonnet-5-6` | `sonnet` | Triage, patch application, trivial pass | Effort `high` (`trivial-review` `xhigh`). Half the price of Opus 5.6, so the savings go into effort. Six refusal categories, so `triage` and `trivial-review` fall back to `standard` |
-| `standard` | `claude-opus-5-6` | `opus` | Core review dimensions (logic, silent failure, tests, performance, types, style, comments) | Primary review workhorse, default effort `high` (task efforts `medium`–`xhigh`). $4/$20, the same as Opus 5.5. API default effort is **`medium`**, so always state it. Mandatory 30-day retention, no ZDR, on every Opus 5.6 tier (rule 6) |
+| `standard` | `claude-opus-5-6` | `opus` | Core review dimensions (logic, silent failure, tests, performance, types, style, comments) | Primary review workhorse, default effort `high` (task efforts `medium`–`xhigh`). $4/$20, the same as Opus 5.5. API default effort is **`medium`**, so always state it. |
 | `strong` | `claude-opus-5-6` | `opus` | Coordinator, adjudication, universal fallback | Effort `xhigh`. Classifiers are broader than Opus 5's (`cyber` + `bio` + `cryptanalysis` + `frontier_llm`), so keep coordinator prose neutral (rule 1) |
 | `heavy` | `claude-opus-5-6` | `opus` | Large-PR `deep-dive`, deep-tier fallback, Fable-cap overflow | Effort `xhigh` (Opus ceiling), so on Claude it matches `strong`; kept as a tier for runtimes that have a rung here. Spends no `max_fable_dispatches` slot |
-| `deep` | `claude-fable-5-2` | `fable` | Risk-surface security/migration review | Effort `max`. Deepest long-horizon reasoning. Fallback is `heavy` (Opus 5.6 xhigh). Mandatory 30-day retention, no ZDR. Most expensive ($8/$40), so it is capped |
+| `deep` | `claude-fable-5-2` | `fable` | Risk-surface security/migration review | Effort `max`. Deepest long-horizon reasoning. Fallback is `heavy` (Opus 5.6 xhigh). Most expensive ($8/$40), so it is capped |
 
 When dispatching with Claude Code's Task/Agent tool, pass the shorthand from the third column as the `model` parameter.
 
@@ -25,7 +25,7 @@ When dispatching with Claude Code's Task/Agent tool, pass the shorthand from the
 3. **Escalation ladder (one rung at a time):** Sonnet 5.6 high (`cheap`) → Opus 5.6 high (`standard`) → Opus 5.6 xhigh (`strong` / `heavy`) → Fable 5.2 max (`deep`). Never Sonnet or Opus at `max`.
 4. **Refusals fall back to Opus 5.6:** any refusal on Fable 5.2 retries on **Opus 5.6 at xhigh** (`heavy` tier). A Sonnet 5.6 refusal on a `cheap` task retries on `standard` (Opus 5.6 high). On direct API dispatch where Opus 5.6 also refuses on a `cyber` category, `claude-opus-5` is an acceptable last rung (narrower classifier set) before recording no coverage.
 5. **Fable cap:** at most `limits.max_fable_dispatches` Fable dispatches per run (default 3). If triage selects more risk-surface file groups than the cap, merge groups into fewer dispatches or send the overflow to `heavy` (Opus 5.6 at xhigh).
-6. **`sensitive_repo: true`** (or a repo policy that forbids retention) removes Fable 5.2 **and Opus 5.6** from every route (both require 30-day retention, which is incompatible with ZDR policies). Every tier with a `sensitive_repo_model` in `config/dispatch.json`, the coordinator and every fallback run on `claude-opus-5-5` instead, never above `xhigh`. An Opus 5.5 refusal there is degraded coverage, not a retry on the same model. Sonnet 5.6 has no such requirement and stays. In Claude Code, dispatch these tiers as `opus`, never `fable`, in a session started with `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5`: without it `opus` can resolve to Opus 5.6. If that variable is not set, or the session runs on Opus 5.6 or Fable, stop and ask the user to restart it that way before reading any code. Set per repo in `config/dispatch.json`.
+6. **`sensitive_repo: true`** runs every Opus and Fable task, the coordinator and all fallbacks on `claude-opus-5-5`, at `xhigh` at most. Sonnet 5.6 stays. In Claude Code, start the session with `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5` and dispatch these tasks as `opus`. Set per repo in `config/dispatch.json`.
 7. **Concurrency:** `limits.max_concurrent_agents` (default 6) caps *simultaneous* dispatches, not the run total. A 12-agent plan runs in waves of ≤6, queuing the rest as slots free up.
 
 ## Refusal & failure handling (mechanics)
@@ -59,7 +59,6 @@ Sonnet 5.6: `low` on `search`, `high` on `cheap` (`trivial-review` `xhigh`). Opu
 - Forced `tool_choice` `any`/`tool` → 400. Use `auto` + `strict: true`, or structured outputs, for finding-format JSON.
 - With `output_config.format` or a `strict` tool, output that never matches the schema ends as HTTP 200 with `stop_reason: "schema_enforcement_failed"`. Check it before parsing; discard that response and retry.
 - Preserved thinking: no other model reads its thinking blocks, so any fallback runs without them. Replaying a block after editing `system`, `tools` or an earlier message returns 400 on every account, so keep histories append-only.
-- Requires 30-day retention; a ZDR organization gets a 400 (rule 6). Opus 5.5, used there, has the same thinking, `tool_choice` and default-effort rules.
 
 ## Sonnet 5.6 API notes (direct API dispatch of `search` / `cheap` only)
 

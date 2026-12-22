@@ -125,31 +125,26 @@
     },
     "standard": {
       "model": "claude-opus-5-6",
-      "sensitive_repo_model": "claude-opus-5-5",
       "claude_code": "opus",
-      "notes": "Core review workhorse for all standard dimensions (logic, silent failure, tests, performance, types, style, comments). Opus 5.6 replaced Opus 5.5 on 2026-12-22 at the same $4/$20. Its API default effort is 'medium', so always state the effort explicitly. Mandatory 30-day retention, no ZDR: with sensitive_repo true, every tier that has a sensitive_repo_model runs on it, fallbacks included (references/model-routing-claude.md, hard rule 6).",
+      "notes": "Core review workhorse for all standard dimensions (logic, silent failure, tests, performance, types, style, comments). Opus 5.6 replaced Opus 5.5 on 2026-12-22 at the same $4/$20. Its API default effort is 'medium', so always state the effort explicitly.",
       "effort": "high"
     },
     "strong": {
       "model": "claude-opus-5-6",
-      "sensitive_repo_model": "claude-opus-5-5",
       "claude_code": "opus",
       "notes": "Coordinator, adjudication, universal fallback, and deep-tier overflow once max_fable_dispatches is spent (effort high/xhigh). Opus 5.6 carries broader safety classifiers than Opus 5 (cyber + bio + cryptanalysis + frontier_llm), so keep coordinator prose neutral and let the refusal loop handle leaves.",
       "effort": "xhigh"
     },
     "heavy": {
       "model": "claude-opus-5-6",
-      "sensitive_repo_model": "claude-opus-5-5",
       "claude_code": "opus",
       "effort": "xhigh",
       "notes": "One rung below deep: large-PR deep dives, deep-tier fallback, Fable-cap overflow. Opus 5.6 at xhigh, its ceiling (Bogdan 2026-09-29: no Opus max), so on Claude this matches strong; it spends no max_fable_dispatches slot. Effort is prompt-encoded on Claude Code."
     },
     "deep": {
       "model": "claude-fable-5-2",
-      "sensitive_repo_model": "claude-opus-5-5",
-      "sensitive_repo_effort": "xhigh",
       "claude_code": "fable",
-      "notes": "Risk-surface review (security, migrations) and architectural deep dives. Refusal fallback is Opus 5.6 (heavy). Mandatory 30-day retention, no ZDR. Most expensive tier ($8/$40), so it stays capped by max_fable_dispatches.",
+      "notes": "Risk-surface review (security, migrations) and architectural deep dives. Refusal fallback is Opus 5.6 (heavy). Most expensive tier ($8/$40), so it stays capped by max_fable_dispatches.",
       "effort": "max"
     }
   },
